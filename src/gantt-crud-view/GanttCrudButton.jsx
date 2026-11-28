@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import GanttCrudPage from './GanttCrudPage';
+import { dateOnlyRecord } from '../lib/gantt-types';
 import './ganttCrudView.css';
 
 function cloneTasks(tasks) {
@@ -21,7 +22,8 @@ function cloneTasks(tasks) {
  */
 export default function GanttCrudButton({ tasks, resources }) {
   useEffect(() => {
-    console.log('GanttCrudButton tasks:', JSON.stringify(tasks, null, 2));
+    const dateOnlyTasks = Array.isArray(tasks) ? tasks.map(dateOnlyRecord) : tasks;
+    console.log('GanttCrudButton tasks:', JSON.stringify(dateOnlyTasks, null, 2));
     console.log('GanttCrudButton resources:', JSON.stringify(resources, null, 2));
   }, [tasks, resources]);
 

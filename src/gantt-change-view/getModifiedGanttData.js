@@ -1,6 +1,7 @@
 // Read-only helpers: compute the CURRENT values of changed/new tasks,
 // including a flag for each field that actually changed.
 // Plain JavaScript, no dependencies. Never mutates the input data.
+import { parseDateValue, toDateString } from '../lib/gantt-types';
 
 /** UI-only / derived properties that are not user business data. */
 const IGNORED_FIELDS = new Set([
@@ -37,14 +38,13 @@ const FIELD_ORDER = [
 ];
 
 function toDate(value) {
-  const d = value instanceof Date ? value : new Date(String(value));
-  return isNaN(d.getTime()) ? null : d;
+  return parseDateValue(value);
 }
 
 function toISODate(value) {
   const d = toDate(value);
   if (!d) return String(value == null ? '' : value);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return toDateString(d);
 }
 
 function prettyDate(value) {

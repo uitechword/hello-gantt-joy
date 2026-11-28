@@ -1,4 +1,4 @@
-import { GanttTask, Resource, FlatTask, Dependency, addDays, getDuration } from './gantt-types';
+import { GanttTask, Resource, FlatTask, Dependency, addDays, getDuration, parseDateValue } from './gantt-types';
 import { WorkCalendarConfig, defaultWorkCalendar, addWorkingDays, getWorkingDaysDuration, nextWorkingDay, isNonWorkingDay } from './work-calendar';
 
 // Check for circular dependencies using DFS
@@ -30,7 +30,18 @@ export function hasCircularDependency(tasks: GanttTask[], taskId: number, newDep
 // Schedule tasks based on dependency constraints (topological order)
 // Uses work calendar to skip non-working days
 export function scheduleDependencies(tasks: GanttTask[], calendar: WorkCalendarConfig = defaultWorkCalendar): GanttTask[] {
-  const result = tasks.map(t => ({ ...t, start: new Date(t.start), end: new Date(t.end) }));
+  const result: GanttTask[] = tasks.map(t => {
+    const normalized: GanttTask = {
+      ...t,
+      start: parseDateValue(t.start) ?? new Date(t.start),
+      end: parseDateValue(t.end) ?? new Date(t.end),
+    };
+    if (t.baselineStart !== undefined) normalized.baselineStart = t.baselineStart === null ? null : parseDateValue(t.baselineStart);
+    if (t.baselineEnd !== undefined) normalized.baselineEnd = t.baselineEnd === null ? null : parseDateValue(t.baselineEnd);
+    if (t.actualStart !== undefined) normalized.actualStart = t.actualStart === null ? null : parseDateValue(t.actualStart);
+    if (t.actualEnd !== undefined) normalized.actualEnd = t.actualEnd === null ? null : parseDateValue(t.actualEnd);
+    return normalized;
+  });
   const taskMap = new Map(result.map(t => [t.id, t]));
 
   // Identify parent tasks (summary tasks don't get scheduled by deps)

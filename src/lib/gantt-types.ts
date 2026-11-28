@@ -37,6 +37,43 @@ export interface FlatTask extends GanttTask {
   visible: boolean;
 }
 
+const DATE_FIELDS = new Set(['start', 'end', 'baselineStart', 'baselineEnd', 'actualStart', 'actualEnd']);
+
+/** Parse date-only values as local calendar dates; keep timestamp semantics for legacy records. */
+export function parseDateValue(value: unknown): Date | null {
+  if (value instanceof Date) {
+    return isNaN(value.getTime()) ? null : new Date(value.getTime());
+  }
+  if (typeof value !== 'string' || value.trim() === '') return null;
+
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    const date = new Date(0);
+    date.setFullYear(year, month - 1, day);
+    date.setHours(0, 0, 0, 0);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+    return date;
+  }
+
+  const timestamp = new Date(value);
+  return isNaN(timestamp.getTime()) ? null : timestamp;
+}
+
+/** Copy a record while representing task date fields as YYYY-MM-DD JSON values. */
+export function dateOnlyRecord(value: object): Record<string, unknown> {
+  const record = Object.assign({}, value) as Record<string, unknown>;
+  DATE_FIELDS.forEach(field => {
+    const fieldValue = record[field];
+    if (fieldValue === null || fieldValue === undefined || fieldValue === '') return;
+    const date = parseDateValue(fieldValue);
+    if (date) record[field] = toDateString(date);
+  });
+  return record;
+}
+
 export function parsePredecessorString(input: string): Dependency[] {
   if (!input.trim()) return [];
   const parts = input.split(',').map(s => s.trim());

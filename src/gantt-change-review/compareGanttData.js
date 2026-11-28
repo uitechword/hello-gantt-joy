@@ -1,5 +1,6 @@
 // Read-only comparison helpers for the Gantt Change Review feature.
 // Plain JavaScript, no dependencies.
+import { dateOnlyRecord, parseDateValue, toDateString } from '../lib/gantt-types';
 
 /** UI-only / derived properties that are never business data. */
 const IGNORED_FIELDS = new Set([
@@ -33,14 +34,13 @@ const FIELD_ORDER = [
 ];
 
 function toDate(value) {
-  const d = value instanceof Date ? value : new Date(String(value));
-  return isNaN(d.getTime()) ? null : d;
+  return parseDateValue(value);
 }
 
 function toISODate(value) {
   const d = toDate(value);
   if (!d) return String(value ?? '');
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return toDateString(d);
 }
 
 function prettyDate(value) {
@@ -182,9 +182,9 @@ export function computeTaskChanges(initial, current) {
 export function toJSONText(tasks) {
   const plain = tasks.map(task => {
     const out = {};
-    Object.keys(task).sort().forEach(key => {
-      const v = task[key];
-      out[key] = v instanceof Date ? toISODate(v) : v;
+    const dateOnlyTask = dateOnlyRecord(task);
+    Object.keys(dateOnlyTask).sort().forEach(key => {
+      out[key] = dateOnlyTask[key];
     });
     return out;
   });
