@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import GanttCrudPage from './GanttCrudPage';
 import './ganttCrudView.css';
 
@@ -20,6 +20,11 @@ function cloneTasks(tasks) {
  * immutable baseline and opens the CRUD changes page.
  */
 export default function GanttCrudButton({ tasks, resources }) {
+  useEffect(() => {
+    console.log('GanttCrudButton tasks:', JSON.stringify(tasks, null, 2));
+    console.log('GanttCrudButton resources:', JSON.stringify(resources, null, 2));
+  }, [tasks, resources]);
+
   const initialRef = useRef(null);
   if (initialRef.current === null && tasks && tasks.length > 0) {
     initialRef.current = cloneTasks(tasks);
